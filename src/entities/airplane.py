@@ -171,13 +171,16 @@ class AirplaneUnit(GuardedRawDamage):
         # from dir_x. The old spawn-side enemy flip is retired: a
         # plane chasing or retreating toward the west must show the
         # nose west too (it used to keep flying "backwards").
-        self.image = load_first_image([filename], alpha=True,
-                                      size=self.width_and_height())
+        self.image, _ = load_first_image([filename], alpha=True,
+                                         size=self.width_and_height())
         self.image_flipped = None
         if self.image is not None:
             self.image_flipped = pygame.transform.flip(
                 self.image, True, False,
             )
+        # Screen-space scaled copies for CLOSE SPRITES (front-layer
+        # overlay, see draw_scaled): keyed by (scale, facing).
+        self._scaled_cache = {}
 
     def width_and_height(self):
         return self.width, self.height
@@ -617,6 +620,43 @@ class AirplaneUnit(GuardedRawDamage):
 
         img = self.image_flipped if self.dir_x < 0 else self.image
         screen.blit(img, (px, py))
+
+    def draw_scaled(self, screen, screen_x, screen_y, scale):
+        """Blit at an explicit SCREEN position, scaled by the view zoom.
+
+        Used by CLOSE SPRITES, where planes are re-drawn after the
+        hires passes so they stay the FRONT layer (user rule: planes
+        are always on top of everything drawn below). The art is
+        world-size, so it is smoothscaled up by the same uniform
+        close_scale the world zoom would apply — same look, but
+        guaranteed above buildings/coins/infantry. The scaled copies
+        are cached per (scale, facing); a battle's scale never
+        changes, so a plane pays the scale once per direction.
+        """
+        if self.dead:
+            return
+
+        if not render_mode.is_sprite() or self.image is None:
+            draw_unit_block(
+                screen, screen_x, screen_y,
+                max(1, round(self.width * scale)),
+                max(1, round(self.height * scale)),
+                self.dir_x,
+                RED if self.is_enemy else BLUE,
+            )
+            return
+
+        key = (round(scale, 4), self.dir_x)
+        img = self._scaled_cache.get(key)
+        if img is None:
+            base = self.image_flipped if self.dir_x < 0 else self.image
+            img = pygame.transform.smoothscale(
+                base,
+                (max(1, round(self.width * scale)),
+                 max(1, round(self.height * scale))),
+            )
+            self._scaled_cache[key] = img
+        screen.blit(img, (screen_x, screen_y))
 
 
 def _target_center(t):

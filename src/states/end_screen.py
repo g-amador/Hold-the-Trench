@@ -39,10 +39,13 @@ class EndScreenState:
         audio.play_nation_theme(theme_nation)
 
         # Faction-keyed banner art (single source table in factions).
+        # Full-bleed picture: the white key (loader default) is
+        # explicitly off so white parts of the banner stay painted.
         self.background = load_image(
             self.BACKGROUND_TABLE[game.selected_faction],
             alpha=False,
             size=(SCREEN_WIDTH, SCREEN_HEIGHT),
+            key_white=False,
         )
 
         # Text readability wash, built once per state construction.

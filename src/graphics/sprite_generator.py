@@ -4,7 +4,7 @@ Sprite utilities for loading and animating character sprites.
 
 import pygame
 
-from utils.image_loader import load_first_image, load_first_image_named
+from utils.image_loader import load_first_image
 
 
 class SpriteGenerator:
@@ -18,18 +18,10 @@ class SpriteGenerator:
     # surfaces live forever in the image cache, so surface ids stay valid.
     _flip_cache = {}
 
-    # Extensions tried per frame, in order: the infantry art pack
-    # mixes lossless .png cut-outs with .jpeg poses (same letters,
-    # different extensions per nation).
-    FRAME_EXTENSIONS = (".png", ".jpeg", ".jpg")
-
-    def load(self, filename):
-        """Load a sprite with transparency."""
-        return load_image(filename, alpha=True)
-
-    def load_animation(self, filenames):
-        """Load a list of animation frames."""
-        return [self.load(filename) for filename in filenames]
+    # Extensions tried per frame, in order: the infantry art pack is
+    # all .jpeg poses now; .png/.jpg stay supported for older cut-out
+    # sets (the loader keys opaque backdrops white by default).
+    FRAME_EXTENSIONS = (".jpeg", ".jpg", ".png")
 
     def load_unit_frames(self, prefix, size=None):
         """Load the standard infantry frame set (full-body poses).
@@ -55,12 +47,11 @@ class SpriteGenerator:
         is missing so callers can fall back to block rendering.
         """
         def frame(letter):
-            return load_first_image_named(
+            return load_first_image(
                 [f"{prefix}_{letter}{ext}" for ext in self.FRAME_EXTENSIONS],
                 alpha=True,
                 size=size,
                 smooth=True,
-                key_white=True,
             )
 
         run = [frame(letter) for letter in "abcdef"]

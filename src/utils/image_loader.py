@@ -20,17 +20,35 @@ IMAGE_DIR = Path(__file__).resolve().parents[2] / "assets" / "images"
 _image_cache = {}
 
 
+# numpy availability for the fast white-key sweep (pygame.surfarray
+# is a numpy-backed module; pygame raises lazily when numpy is
+# missing). The Python fallback sweep runs whenever numpy is absent.
+try:
+    import numpy as _numpy
+    from pygame import surfarray as _surfarray
+except ImportError:
+    _numpy = None
+    _surfarray = None
+
+
 def load_image(filename, *, alpha=False, size=None, smooth=False,
-               key_white=False):
+               key_white=True):
     """Load an image from the project's assets/images directory.
 
     alpha=True converts for per-pixel transparency (units, building
     sprites); alpha=False is faster for opaque art. size rescales
     before caching, so differently-sized loads are cached separately
     (smooth=True picks smoothscale — the right resampler for big
-    downscales like the 1088x976 infantry frames). key_white=True
-    keys out a near-white studio backdrop on fully opaque sources
-    (jpeg poses carry no alpha channel; see _key_white_background).
+    downscales like the 1088x976 infantry frames).
+
+    key_white=True is the DEFAULT: the art pack is .jpeg poses on a
+    light studio canvas (white, or a uniform light-grey canvas where
+    a milky source backdrop flattened), and the canvas is keyed to
+    alpha 0 at load at its detected level (see
+    _key_white_background). Real cut-out art (alpha-carrying .png)
+    passes through untouched. Pass key_white=False for FULL-BLEED
+    opaque art — menu/ground/banner pictures where white is part of
+    the image, never a backdrop.
 
     Raises FileNotFoundError for missing files; callers that can go
     without the art should catch it and fall back (see block_drawer).
@@ -63,34 +81,76 @@ def load_image(filename, *, alpha=False, size=None, smooth=False,
     return _image_cache[key]
 
 
-def _sweep_white(surface, threshold):
+# Light backdrops at or above this border level are studio canvases.
+# The pack's borders sit at 252-255; the gate still tolerates a
+# uniform light-grey canvas (a low-alpha dark backdrop layer baked
+# over white) so a future export keys instead of showing a grey box.
+# Full-bleed photos (menu / banner art, ~45-50) sit far below and are
+# never keyed.
+_WHITE_KEY_MIN_BACKDROP = 180
+
+
+def _sweep_white(surface, level):
     """Per-pixel Python fallback for _key_white_background."""
     for y in range(surface.get_height()):
         for x in range(surface.get_width()):
             color = surface.get_at((x, y))
-            if min(color.r, color.g, color.b) >= threshold:
+            if min(color.r, color.g, color.b) >= level:
                 surface.set_at((x, y), (color.r, color.g, color.b, 0))
 
 
-def _key_white_background(surface, threshold=240):
-    """Zero the alpha of near-white pixels (jpeg studio backdrops).
+def _border_median(surface, step=8):
+    """Median min-channel of the surface's inner border ring.
 
-    USER ART RULE (infantry frames): the .jpeg poses carry no alpha —
-    the soldier sits on a near-white studio backdrop (corners read
-    ~250-255). When the surface is FULLY opaque and all four corners
-    are near-white, every pixel with all channels >= threshold goes
-    alpha 0; real cut-out art (alpha-carrying .png) passes through
-    untouched. Operates in place on the cache-owned surface.
+    The border is backdrop on every studio piece, and sampling it
+    (rather than trusting the four corners) survives corner outliers
+    and jpeg noise. `step` keeps the scan cheap (a few hundred reads).
     """
     w, h = surface.get_size()
+    values = []
+    for x in range(0, w, step):
+        for y in (1, h - 2):
+            color = surface.get_at((x, y))
+            values.append(min(color.r, color.g, color.b))
+    for y in range(0, h, step):
+        for x in (1, w - 2):
+            color = surface.get_at((x, y))
+            values.append(min(color.r, color.g, color.b))
+    values.sort()
+    return values[len(values) // 2]
+
+
+def _key_white_background(surface, threshold=240):
+    """Zero the alpha of a uniform light studio backdrop.
+
+    USER ART RULE: the .jpeg poses carry no alpha — the subject sits
+    on a light studio canvas. When the surface is FULLY opaque and
+    its border is a light backdrop (>= _WHITE_KEY_MIN_BACKDROP), every
+    pixel with all channels >= the detected level goes alpha 0; real
+    cut-out art (alpha-carrying .png) passes through untouched.
+
+    The level is `min(threshold, border_median - 10)` — capped at the
+    classic 240 so pure-white art keys exactly as before, while a
+    uniform light-grey canvas (a low-alpha dark backdrop layer baked
+    over white) keys at its own level instead of showing as a grey
+    box. Operates in place on the cache-owned surface.
+    """
+    w, h = surface.get_size()
+    if w < 8 or h < 8:
+        return surface   # not a studio piece; leave it alone
+
     corners = [
         surface.get_at(point)
         for point in ((0, 0), (w - 1, 0), (0, h - 1), (w - 1, h - 1))
     ]
     if any(c.a != 255 for c in corners):
-        return surface   # real transparency somewhere: not a jpeg backdrop
-    if any(min(c.r, c.g, c.b) < threshold for c in corners):
-        return surface   # corners not near-white: not the studio backdrop
+        return surface   # real transparency somewhere: not a flat canvas
+
+    backdrop = _border_median(surface)
+    if backdrop < _WHITE_KEY_MIN_BACKDROP:
+        return surface   # dark/colourful border: full-bleed art, not a canvas
+
+    level = min(threshold, backdrop - 10)
 
     if _numpy is not None and _surfarray is not None:
         try:
@@ -98,50 +158,31 @@ def _key_white_background(surface, threshold=240):
             green = _surfarray.pixels_green(surface)
             blue = _surfarray.pixels_blue(surface)
             alpha = _surfarray.pixels_alpha(surface)
-            mask = ((red >= threshold) & (green >= threshold)
-                    & (blue >= threshold))
+            mask = ((red >= level) & (green >= level)
+                    & (blue >= level))
             alpha[mask] = 0
             del red, green, blue, alpha
         except (NotImplementedError, ModuleNotFoundError):
-            _sweep_white(surface, threshold)
+            _sweep_white(surface, level)
     else:
-        _sweep_white(surface, threshold)
+        _sweep_white(surface, level)
 
     return surface
 
 
 def load_first_image(filenames, *, alpha=False, size=None, smooth=False,
-                     key_white=False):
-    """Load the first candidate that exists; None when none do.
+                     key_white=True):
+    """Load the first candidate that exists; (None, None) when none do.
+
+    Returns (surface_or_None, filename_or_None) — the winning FILENAME
+    rides along because every consumer needs it again: buildings and
+    the infantry frames reload the SAME file at native resolution for
+    the CLOSE view's hires blit, and effects key off the resolved name.
+    Callers that only need the surface unpack the first slot.
 
     Candidates are tried in order, every hit served from the shared
     cache. Callers that can live without art check for None and draw
     a block instead (never crash on missing art).
-    """
-    for filename in filenames:
-        try:
-            return load_image(
-                filename,
-                alpha=alpha,
-                size=size,
-                smooth=smooth,
-                key_white=key_white,
-            )
-        except FileNotFoundError:
-            continue
-    return None
-
-
-def load_first_image_named(filenames, *, alpha=False, size=None, smooth=False,
-                           key_white=False):
-    """load_first_image, but ALSO returns the winning filename.
-
-    Returns (surface_or_None, filename_or_None). Buildings store the
-    chosen name so they can later load the SAME file at NATIVE
-    resolution for the CLOSE view's hires blit; the infantry frames
-    ride the same pattern (their files entry powers the unit hires
-    pass). load_first_image cannot do this (its return is just a
-    surface), so effects and hires both key off this helper.
     """
     for filename in filenames:
         try:
@@ -170,9 +211,11 @@ def opaque_bbox(filename, *, alpha_min=20, step=2, pad=8):
     carry large transparent margins, so scaling the FULL canvas into
     a footprint box distorts the building. This finds the opaque
     content box (alpha >= alpha_min, sampled every `step` px for
-    speed, widened by `pad`, clamped to the canvas). Cached per
-    filename — the per-pixel python scan costs a few seconds once per
-    file per process. Empty canvases fall back to the full canvas.
+    speed, widened by `pad`, clamped to the canvas). jpeg backdrops
+    are keyed white at load (load_image's default), so their margins
+    measure as transparent here too. Cached per filename — the
+    per-pixel python scan costs a few seconds once per file per
+    process. Empty canvases fall back to the full canvas.
     """
     if filename not in _OPQ_BBOX_CACHE:
         img = load_image(filename, alpha=True)
@@ -207,68 +250,3 @@ def aspect_fit_contain(src_w, src_h, box_w, box_h):
     scale = min(box_w / max(src_w, 1), box_h / max(src_h, 1))
     return max(1, round(src_w * scale)), max(1, round(src_h * scale))
 
-
-_SEMI_ALPHA_FIXED = {}
-
-
-# numpy availability for the fast alpha sweep (pygame.surfarray is a
-# numpy-backed module; pygame raises lazily when numpy is missing).
-# The Python fallback sweep runs whenever numpy is unavailable.
-try:
-    import numpy as _numpy
-    from pygame import surfarray as _surfarray
-except ImportError:
-    _numpy = None
-    _surfarray = None
-
-
-def _sweep_alpha(surface, cutoff):
-    """Per-pixel Python sweep: semi-alpha pixels go hard 0 or 255.
-
-    Only ever used for the handful of static art files when numpy is
-    unavailable.
-    """
-    for y in range(surface.get_height()):
-        for x in range(surface.get_width()):
-            color = surface.get_at((x, y))
-            a = color.a
-            hard_a = 0 if a <= cutoff else 255
-            if hard_a != a:
-                surface.set_at(
-                    (x, y),
-                    (color.r, color.g, color.b, hard_a),
-                )
-
-
-def load_image_semi_alpha_fixed(filename, *, cutoff=128):
-    """Native-res load with semi-transparent pixels hardened.
-
-    USER FIX ("tank factory transparent background is shown"): some
-    static art packs an ENTIRE backdrop at partial alpha (the german
-    tank factory paints ~30% of its pixels at ~alpha 128, no a=0 at
-    all), so the picture shows as a milky translucent overlay over
-    the battlefield. Hardening: alpha <= cutoff snaps to 0 (clean
-    cut-out like the other buildings), the rest snaps to 255 (solid
-    paint). One-time per filename (cached); the world-size art can
-    then be scaled from this opaque base so both resolutions agree.
-    """
-    if filename not in _SEMI_ALPHA_FIXED:
-        base = load_image(filename, alpha=True)
-
-        flattened = base.copy()
-        width, height = base.get_size()
-
-        if _surfarray is not None and _numpy is not None:
-            try:
-                alpha = _surfarray.pixels_alpha(flattened)
-                alpha[alpha <= cutoff] = 0
-                alpha[alpha > cutoff] = 255
-                del alpha
-            except (NotImplementedError, ModuleNotFoundError):
-                _sweep_alpha(flattened, cutoff)
-        else:
-            _sweep_alpha(flattened, cutoff)
-
-        _SEMI_ALPHA_FIXED[filename] = flattened
-
-    return _SEMI_ALPHA_FIXED[filename]

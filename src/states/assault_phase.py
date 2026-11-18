@@ -53,7 +53,6 @@ from config import (
     WHITE,
     RED,
     YELLOW,
-    BUILD_FOOTPRINTS,
     footprint_for,
     ENEMY_BUILD_DELAY_RANGE,
     VIEW_FULL,
@@ -161,7 +160,7 @@ def unit_hires_surface(filename, target, facing=1):
     key = (filename, target, facing)
     cache = _unit_hires_cache.get(key)
     if cache is None:
-        native = load_image(filename, alpha=True, key_white=True)
+        native = load_image(filename, alpha=True)
         cache = pygame.transform.smoothscale(native, target)
         if facing == -1:
             cache = pygame.transform.flip(cache, True, False)
@@ -1484,20 +1483,28 @@ class AssaultPhase:
             if in_view(friendly.x, friendly.y):
                 friendly.draw(world, self.camera_x)
 
-        # Planes fly ABOVE everything on the world layer (their own
-        # draw already offsets them up for the flight illusion).
-        for plane in self.enemy_planes:
-            if in_view(plane.x, plane.y):
-                plane.draw(world, self.camera_x)
-
-        for plane in self.friendly_planes:
-            if in_view(plane.x, plane.y):
-                plane.draw(world, self.camera_x)
-
         if not (close_native_ground and self.player.frames is not None):
             # CLOSE SPRITES with art loaded: the unit hires pass draws
             # the player crisp; otherwise the world-layer draw stays.
             self.player.draw(world, self.camera_x)
+
+        # Planes ALWAYS fly at the very front (user rule: "plane
+        # sprites should always be at the front of what is drawn
+        # below"), so this block is the LAST world-layer pass — after
+        # the player too — and their own draw offsets them up for the
+        # flight illusion. CLOSE SPRITES is the exception: there the
+        # building/coin/unit hires passes blit AFTER the zoomed world
+        # surface and would bury a world-layer plane, so planes are
+        # re-blitted in screen space at the very end instead (see
+        # _blit_plane_overlay below the hires passes).
+        if not close_native_ground:
+            for plane in self.enemy_planes:
+                if in_view(plane.x, plane.y):
+                    plane.draw(world, self.camera_x)
+
+            for plane in self.friendly_planes:
+                if in_view(plane.x, plane.y):
+                    plane.draw(world, self.camera_x)
 
         # Uniform zoom into the visible strip: single-factor scale
         # keeps every tile square; smoothscale avoids downscale
@@ -1552,6 +1559,11 @@ class AssaultPhase:
                 self._blit_building_hires(screen, cx, cy, view_rect)
                 self._blit_coin_hires(screen, cx, cy, view_rect)
                 self._blit_unit_hires(screen, cx, cy, view_rect)
+                # Planes stay the TOP layer in CLOSE SPRITES too:
+                # the world-layer draw is skipped there (it would sit
+                # UNDER every hires pass), so this last screen-space
+                # pass restores the front z-order.
+                self._blit_plane_overlay(screen, cx, cy, view_rect)
         else:
             # FULL view (default/'-'): whole battlefield at once.
             screen.blit(
@@ -1727,3 +1739,33 @@ class AssaultPhase:
             screen_x = (unit.x - cx) * scale
             screen_y = HUD_BAR_HEIGHT + (unit.y - cy) * scale
             screen.blit(cache, (int(round(screen_x)), int(round(screen_y))))
+
+    def _blit_plane_overlay(self, screen, cx, cy, view_rect):
+        """CLOSE view: planes blit LAST, above every other pass.
+
+        USER RULE: plane sprites are ALWAYS the front layer. In
+        CLOSE SPRITES the building/coin/unit hires passes blit after
+        the zoomed world surface, so a world-layer plane would end up
+        underneath them; the world pass therefore skips planes when
+        close_native_ground is on and this screen-space pass draws
+        them at the very end, scaled by the same uniform close_scale
+        (the plane art is world-size, so keep its existing look —
+        smoothscale up, like the zoom does). Block-fallback planes
+        (missing art) draw their block here too.
+        """
+        scale = self.close_scale
+        margin_rect = view_rect.inflate(CULL_MARGIN, CULL_MARGIN)
+
+        # Same z-order as the world pass: enemy planes, then friendly.
+        for plane in self.enemy_planes + self.friendly_planes:
+            if plane.dead:
+                continue
+            if not plane.get_hitbox().colliderect(margin_rect):
+                continue
+            screen_x = (plane.x - cx) * scale
+            screen_y = HUD_BAR_HEIGHT + (
+                plane.y - plane.FLIGHT_Y_OFFSET - cy
+            ) * scale
+            plane.draw_scaled(
+                screen, int(round(screen_x)), int(round(screen_y)), scale,
+            )

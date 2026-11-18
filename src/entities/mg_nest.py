@@ -38,7 +38,7 @@ from graphics import render_mode
 from systems.factions import building_variant_filenames
 from utils.image_loader import (
     load_image,
-    load_first_image_named,
+    load_first_image,
 )
 
 
@@ -75,7 +75,7 @@ class MGNest(FlooredDamage):
 
         # Art side: scene-variant chain loader (a day / b night, with
         # base-art fallback), drawn across the FULL footprint.
-        self.image, image_file = load_first_image_named(
+        self.image, image_file = load_first_image(
             building_variant_filenames(faction, "mg_nest"),
             alpha=True,
             size=(fw_px, fh_px),
@@ -222,9 +222,10 @@ class MGNest(FlooredDamage):
         """Art DIRECTLY on the ground; brown block only without textures.
 
         SPRITES (texture) mode: the art is blitted straight over the
-        map ground — PNG transparency reveals the real battlefield
-        floor, never a painted square behind it (a grey underlay here
-        made the art "show background"; bunkers already drew this way).
+        map ground — keyed-out backdrop transparency reveals the real
+        battlefield floor, never a painted square behind it (a grey
+        underlay here made the art "show background"; bunkers already
+        drew this way).
         BLOCK mode (or no art at all): one solid BROWN square over the
         full 4x4 — no textures, uniform color, no facing marker.
         """
@@ -236,9 +237,9 @@ class MGNest(FlooredDamage):
             pygame.draw.rect(screen, BROWN, (px, py, fw_px, fh_px))
             return
 
-        # Sprites blit WITHOUT an underlay: PNG transparency reveals the
-        # real battlefield ground (map1_a and its parked scene
-        # variants), same as the bunker.
+        # Sprites blit WITHOUT an underlay: the keyed-out backdrop
+        # reveals the real battlefield ground (map1_a and its parked
+        # scene variants), same as the bunker.
         # An opaque grey square here was painting the "background" the
         # user saw through the art.
         screen.blit(self.image, (px, py))

@@ -62,7 +62,7 @@ class EnemyBase(RawSubtractDamage):
         # the player is allies, french coins when they are axis);
         # subclasses without a side keep the german default so every
         # enemy drop has sensible art.
-        self.coin = "coin_ger.png"
+        self.coin = "coin_ger.jpeg"
 
     def update(self, dt):
         """Generic advance: walk left at constant speed.

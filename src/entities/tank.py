@@ -195,8 +195,8 @@ class ArmorUnit(RawSubtractDamage):
         # Per-country art, scaled to this class's world size. A
         # missing file (like the factory art chain) falls back to
         # the block color instead of crashing.
-        self.image = load_first_image([filename], alpha=True,
-                                      size=(width, height))
+        self.image, _ = load_first_image([filename], alpha=True,
+                                         size=(width, height))
         if is_enemy and self.image is not None:
             # Mirror enemy art so it faces the battlefield the same
             # way its units do (never mutates the shared cache).
@@ -796,9 +796,9 @@ class FrenchFemaleTank(TankUnit):
 # Sprite-variant -> weapon class (user: "assign weapons by sprite
 # variant"); unknown files fall back to the generic TankUnit.
 VARIANT_CLASSES = {
-    "tank_ger.png": GermanTank,
-    "tank_fr_male.png": FrenchMaleTank,
-    "tank_fr_female.png": FrenchFemaleTank,
+    "tank_ger.jpeg": GermanTank,
+    "tank_fr_male.jpeg": FrenchMaleTank,
+    "tank_fr_female.jpeg": FrenchFemaleTank,
 }
 
 

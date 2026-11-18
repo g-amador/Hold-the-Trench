@@ -40,7 +40,7 @@ from systems.factions import (
     artillery_nation_for_side,
     scaled_damage,
 )
-from utils.image_loader import load_image, load_first_image_named
+from utils.image_loader import load_image, load_first_image
 from world.trench_generator import STATIC_MAP, no_mans_land_bounds
 
 
@@ -106,12 +106,15 @@ class Artillery(FlooredDamage):
         self.pending = []
 
         # Art by FACTION (allies = french cannon, axis = heavy
-        # howitzer), scaled across the footprint. Enemy art flips so
-        # the gun barrel points WEST into no-man's-land (user: "enemy
+        # howitzer), scaled across the footprint. The .jpeg poses sit
+        # on a near-white studio backdrop; the loader keys that
+        # backdrop to alpha 0 by default (image_loader rule), so the
+        # art lands as a clean cut-out. Enemy art flips so the gun
+        # barrel points WEST into no-man's-land (user: "enemy
         # artillery should be pointing to the west and image
         # flipped"). Missing file -> None: draw() falls back to the
         # grey block instead of crashing.
-        self.image, image_file = load_first_image_named(
+        self.image, image_file = load_first_image(
             [artillery_filename(faction)],
             alpha=True,
             size=(self.width, self.height),
@@ -121,6 +124,8 @@ class Artillery(FlooredDamage):
 
         # Native-resolution copy of the SAME art file for the CLOSE
         # view's hires blit (flipped for enemies, like the world art).
+        # The loader's default white-key keeps the cut-out consistent
+        # across both resolutions.
         self.image_native = None
         if image_file is not None:
             try:

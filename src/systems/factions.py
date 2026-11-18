@@ -43,8 +43,8 @@ FACTIONS = {
 # own side pays nothing), so keying by the dying side is the whole
 # rule.
 COIN_BY_SIDE = {
-    "axis": "coin_ger.png",
-    "allies": "coin_fr.png",
+    "axis": "coin_ger.jpeg",
+    "allies": "coin_fr.jpeg",
 }
 
 # Faction-keyed static screens. Allies victory/defeat show allied /
@@ -84,7 +84,7 @@ def unit_prefix(faction, nation=None):
 
 def side_coin(faction):
     """The coin art a faction's soldiers drop (see COIN_BY_SIDE)."""
-    return COIN_BY_SIDE.get(faction, "coin_ger.png")
+    return COIN_BY_SIDE.get(faction, "coin_ger.jpeg")
 
 
 def dominant_unit_nation(units, faction):
@@ -175,14 +175,14 @@ def ground_texture_candidates():
 # guns are the french 75s, axis artillery the heavy howitzer. (No
 # scene-variant suffixes exist for these unit images.)
 ARTILLERY_IMAGE = {
-    "allies": "artillery_fr.png",
-    "axis": "artillery_ger.png",
+    "allies": "artillery_fr.jpeg",
+    "axis": "artillery_ger.jpeg",
 }
 
 
 def artillery_filename(faction):
     """Artillery art file for a battlefield side."""
-    return ARTILLERY_IMAGE.get(faction, "artillery_fr.png")
+    return ARTILLERY_IMAGE.get(faction, "artillery_fr.jpeg")
 
 
 def artillery_nation_for_side(faction):
@@ -234,8 +234,8 @@ def scaled_hp(nation, kind, hp):
 # factories do. Unknown nations fall back to the german plane art
 # (generic default, never crash).
 PLANE_IMAGE = {
-    "ger": "airplane_ger.png",
-    "fr": "airplane_fr.png",
+    "ger": "airplane_ger.jpeg",
+    "fr": "airplane_fr.jpeg",
 }
 
 
@@ -258,11 +258,11 @@ def spawn_plane_nation(faction):
 # change).
 TANK_UNIT_TABLE = {
     "fr": [
-        ("tank", "tank_fr_male.png"),
-        ("tank", "tank_fr_female.png"),
+        ("tank", "tank_fr_male.jpeg"),
+        ("tank", "tank_fr_female.jpeg"),
     ],
     "ger": [
-        ("tank", "tank_ger.png"),
+        ("tank", "tank_ger.jpeg"),
     ],
 }
 
@@ -289,14 +289,14 @@ def armor_unit_options(nation):
 def nation_from_building_filename(filename):
     """The art nation ("ger"/"fr") from a building file stem.
 
-    File convention: building_<kind>_<nation>[_<variant>][.png] —
+    File convention: building_<kind>_<nation>[_<variant>][.jpeg] —
     the third underscore token is the nation. Unknown shapes return
     None (the caller falls back to its default footprint/table).
     """
     stem = str(filename).rsplit(".", 1)[0]
     parts = stem.split("_")
     if len(parts) >= 3 and parts[0] == "building":
-        # File convention: building_<kind>_<nation>[_variant].png —
+        # File convention: building_<kind>_<nation>[_variant].jpeg —
         # kind may itself contain underscores (tank_factory), so the
         # nation is the token BEFORE the scene-variant suffix; the
         # suffix is always a single scene letter (a/b) and can be
@@ -322,8 +322,8 @@ def building_variant_filenames(faction, kind):
     stem = f"building_{kind}_{nation}"
     variant = scene_variant()
 
-    candidates = [f"{stem}_{variant}.png"]
+    candidates = [f"{stem}_{variant}.jpeg"]
     if variant != "a":
-        candidates.append(f"{stem}_a.png")
-    candidates.append(f"{stem}.png")
+        candidates.append(f"{stem}_a.jpeg")
+    candidates.append(f"{stem}.jpeg")
     return candidates

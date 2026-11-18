@@ -29,11 +29,13 @@ class MainMenu:
         self.small_font = pygame.font.SysFont("arial", 25)
 
         # Preload the faction menu background once: window-sized scaled
-        # copy, cached by image_loader.
+        # copy, cached by image_loader. Full-bleed photo, so the white
+        # key (loader default) is explicitly off.
         self.background = load_image(
             MENU_BACKGROUND,
             alpha=False,
             size=(SCREEN_WIDTH, SCREEN_HEIGHT),
+            key_white=False,
         )
 
         # Translucent wash for text readability over the photo,

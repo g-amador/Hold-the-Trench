@@ -27,7 +27,8 @@ class Game:
         # Warm the image cache with the menu art so the first frame
         # never stalls on disk reads (load path/caching owned by
         # utils/image_loader).
-        load_image(MENU_BACKGROUND, alpha=False, size=(SCREEN_WIDTH, SCREEN_HEIGHT))
+        load_image(MENU_BACKGROUND, alpha=False,
+                   size=(SCREEN_WIDTH, SCREEN_HEIGHT), key_white=False)
         self.clock = pygame.time.Clock()
 
         # Loop flag. Menu/end states set it False to quit without errors.

@@ -46,15 +46,15 @@ from systems.factions import (
     spawn_plane_nation,
 )
 from utils.image_loader import (
-    load_image_semi_alpha_fixed,
-    load_first_image_named,
+    load_image,
+    load_first_image,
 )
 
 
 class StaticBuilding(FlooredDamage):
     """Shared body of the free-placed static buildings."""
 
-    # canonical asset stem (building_<stem>_<nation>[_variant].png)
+    # canonical asset stem (building_<stem>_<nation>[_variant].jpeg)
     STEM = None
 
     def __init__(self, tile_x, tile_y, faction="allies", is_enemy=False):
@@ -85,19 +85,19 @@ class StaticBuilding(FlooredDamage):
         self.dead = False
 
         # Scene-variant art across the full footprint (same chain as
-        # mg_nest/bunker). The SEMI-ALPHA FIX comes free: the world
-        # art is scaled from the hardened native copy, so both
+        # mg_nest/bunker). The world art and the native hires copy are
+        # both keyed by the loader's default white-key, so the two
         # resolutions share the same opaque cut-out.
         self.image = None
         self.image_native = None
-        self.image, image_file = load_first_image_named(
+        self.image, image_file = load_first_image(
             building_variant_filenames(faction, self.STEM),
             alpha=True,
             size=(fw_px, fh_px),
         )
         if image_file is not None:
             try:
-                self.image_native = load_image_semi_alpha_fixed(image_file)
+                self.image_native = load_image(image_file, alpha=True)
                 if fw_px != self.image_native.get_width():
                     self.image = pygame.transform.scale(
                         self.image_native,
@@ -126,9 +126,9 @@ class StaticBuilding(FlooredDamage):
 
     def draw(self, screen, camera_x):
         """SPRITES: art blitted straight onto the ground (no underlay:
-        PNG transparency shows the battlefield floor, never a painted
-        square behind it). BLOCK mode / no art: one solid BROWN rect
-        over the full footprint, no facing marker."""
+        the keyed-out backdrop shows the battlefield floor, never a
+        painted square behind it). BLOCK mode / no art: one solid
+        BROWN rect over the full footprint, no facing marker."""
         px = self.tile_x * TILE_SIZE - camera_x
         py = self.tile_y * TILE_SIZE
         fw_px, fh_px = self.width, self.height

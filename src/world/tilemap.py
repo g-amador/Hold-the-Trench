@@ -169,10 +169,17 @@ class TileMap:
         # Full-res first: the pre-scale below renders FROM the
         # cached native surface (transform.scale reads it once),
         # then both live in the image cache under their own keys.
-        self.ground_texture_native = load_first_image(candidates, alpha=False)
-        self.ground_texture = load_first_image(
+        # key_white=False: the ground is a full-bleed photo — white
+        # is part of its picture, never a studio backdrop.
+        self.ground_texture_native, _ = load_first_image(
             candidates,
             alpha=False,
+            key_white=False,
+        )
+        self.ground_texture, _ = load_first_image(
+            candidates,
+            alpha=False,
+            key_white=False,
             size=(self.width * TILE_SIZE, self.height * TILE_SIZE),
         )
 

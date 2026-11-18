@@ -107,7 +107,7 @@ BUILD_COSTS = {
 # one at a random moment inside this (min, max) window of battle
 # seconds. Destroyed buildings are never rebuilt: a fired timer whose
 # spot fell to ruins is dropped (no rebuild, no resurrection).
-ENEMY_BUILD_DELAY_RANGE = (0, 30)
+ENEMY_BUILD_DELAY_RANGE = (0, 15)
 
 # ---------------- Combat ----------------
 # Max bullet travel distance in px. Every engagement range must stay

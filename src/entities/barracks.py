@@ -31,7 +31,7 @@ from systems.factions import (
     nation_from_building_filename,
     unit_prefix,
 )
-from utils.image_loader import load_image, load_first_image_named
+from utils.image_loader import load_image, load_first_image
 
 
 class Barracks(FlooredDamage):
@@ -75,7 +75,7 @@ class Barracks(FlooredDamage):
         # again) —
         # scene-variant chain loader (a day / b night, with base-art
         # fallback). Scaled across the footprint.
-        self.image, image_file = load_first_image_named(
+        self.image, image_file = load_first_image(
             building_variant_filenames(faction, "barracks"),
             alpha=True,
             size=(self.width, self.height),
@@ -103,7 +103,7 @@ class Barracks(FlooredDamage):
         # this barracks deploys is built from that same nation, so a
         # division's men always match the building they marched out of.
         # Parsed from the used art filename ("building_barracks_<nation>
-        # _<scene>.png"); with no art at all the barracks still rolls
+        # _<scene>.jpeg"); with no art at all the barracks still rolls
         # one nation of its own (unit_prefix), so the uniform rule holds
         # even for the fallback path.
         if image_file is not None:
