@@ -1,0 +1,41 @@
+file,seconds,channels,loop,distance,peak_dbfs,loudness_dbfs,onset_s
+Aircraft/aircraft_flyby_01.wav,3.500,1,,,-1.8,-17.0,0.04
+Aircraft/aircraft_mg_near_01.wav,0.973,1,,near (10-50 m),-1.1,-16.0,0.00
+Alarms_and_Office/field_telephone_alert.wav,1.018,1,,,-9.3,-20.8,0.00
+Ambience/night_crickets_loop.wav,40.000,2,yes,,-9.3,-24.0,0.00
+Ambience/rain_loop.wav,40.000,2,yes,,-4.1,-24.0,0.00
+Ambience/trench_life_loop.wav,40.000,2,yes,,-6.1,-24.0,0.00
+Armour_Hits/bullet_on_armour_01.wav,0.344,1,,,-1.1,-24.8,0.00
+Battle_Textures/massed_rifles_medium_01.wav,3.200,1,,,-3.7,-22.0,0.08
+Bullets/cracks_overhead_01.wav,0.758,1,,,-1.2,-27.1,0.01
+Bullets/impact_sandbag_01.wav,0.300,1,,,-4.6,-27.9,0.00
+Bullets/ricochet_01.wav,0.284,1,,,-7.6,-25.1,0.00
+Echoes/Trench/echo_trench_field_gun_01.wav,0.640,1,,,-6.0,-21.8,0.00
+Environment/building_collapse_near_01.wav,2.953,1,,near (10-50 m),-3.2,-20.7,0.04
+Environment/charge_cheer_crowd_01.wav,3.228,1,,,-3.0,-19.6,0.04
+Environment/gas_alarm_gong_01.wav,2.000,1,,,-1.2,-20.2,0.00
+Environment/thunder_close_01.wav,6.000,1,,,-1.2,-19.3,0.03
+Explosions/debris_falling_01.wav,1.467,1,,,-1.1,-23.6,0.02
+Explosions/flak_burst_near_01.wav,1.706,1,,near (10-50 m),-2.2,-21.0,0.00
+Explosions/shell_heavy_near_01.wav,3.382,1,,near (10-50 m),-1.1,-19.3,0.00
+Explosions/shell_small_near_01.wav,1.921,1,,near (10-50 m),-3.0,-20.4,0.00
+Explosions/shrapnel_rain_01.wav,0.464,1,,,-4.7,-22.3,0.01
+Foley/barbed_wire_01.wav,0.579,1,,,-3.0,-20.7,0.01
+Foley/hooves_gallop_01.wav,1.721,1,,,-4.3,-22.4,0.00
+Vehicles/tank_engine_loop_01.wav,3.000,1,yes,,-4.4,-18.0,0.00
+Vehicles/tank_tracks_loop_01.wav,6.000,1,yes,,-2.2,-18.0,0.00
+Weapons/Artillery/field_gun_near_01.wav,2.001,1,,near (10-50 m),-1.1,-21.4,0.00
+Weapons/Artillery/howitzer_near_01.wav,2.554,1,,near (10-50 m),-1.1,-20.6,0.00
+Weapons/Artillery/trench_mortar_near_01.wav,1.277,1,,near (10-50 m),-1.2,-25.4,0.01
+Weapons/Flamethrower/flamethrower_loop.wav,2.000,1,yes,,-6.5,-17.0,0.00
+Weapons/Flares/flare_launch_01.wav,1.008,1,,,-1.1,-25.6,0.00
+Weapons/Incoming/heavy_shell_incoming_01.wav,1.500,1,,,-1.8,-21.7,0.05
+Weapons/Incoming/shell_passing_overhead_01.wav,2.130,1,,,-1.1,-21.6,0.08
+Weapons/Machine_Guns/lmg_burst_near_01.wav,1.040,1,,near (10-50 m),-1.2,-17.3,0.00
+Weapons/Machine_Guns/smg_burst_near_01.wav,1.143,1,,near (10-50 m),-2.8,-18.0,0.00
+Weapons/Pistols/pistol_near_01.wav,0.664,1,,near (10-50 m),-5.0,-26.3,0.00
+Weapons/Rifles/anti_tank_rifle_near_01.wav,1.078,1,,near (10-50 m),-1.2,-21.7,0.00
+Weapons/Rifles/rifle_lebel_near_01.wav,1.003,1,,near (10-50 m),-2.1,-23.6,0.00
+Wildlife_and_Village/horse_snort_01.wav,1.063,1,,,-5.2,-24.6,0.02
+Wildlife_and_Village/men_talking_british_01.wav,2.908,1,,,-5.6,-24.4,0.17
+Wildlife_and_Village/skylark_01.wav,2.968,1,,,-10.4,-24.8,0.04

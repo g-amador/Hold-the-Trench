@@ -1,0 +1,38 @@
+LICENSE
+=======
+
+Western Front Sound Sampler (free edition)
+
+In short: use it in your games and other projects, commercial or not, change
+it as you like, but don't pass the files themselves on to other people.
+
+
+YOU MAY
+
+- Use these assets in any number of your own projects: games, apps, prototypes,
+  game jam entries, videos, trailers, streams, animated maps and presentations,
+  commercial or free.
+- Edit, recolour, cut up, combine and rescale them.
+- Ship them inside your finished product (in its build, packed or not). That is
+  not redistribution.
+- Use them in client work, as long as the client gets a finished product and not
+  the files as assets.
+
+YOU MAY NOT
+
+- Sell, share, re-upload or give away the assets themselves, as they are or
+  edited, on their own or as part of another asset pack, template, starter kit,
+  or a library for a game-making tool.
+- Claim that you made them.
+- Use them in NFTs or other tokens, or put them in datasets used to train
+  machine-learning models.
+
+CREDIT
+
+Not required, but always appreciated. If you'd like to credit, use the name on
+the itch.io page this pack came from.
+
+A team or studio may share one copy among its members working on the same
+projects.
+
+These assets are provided as they are, without any warranty.
