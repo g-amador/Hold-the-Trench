@@ -8,4 +8,10 @@ src/systems/__pycache__/*
 src/ui/__pycache__/*
 src/utils/__pycache__/*
 src/world/__pycache__/*
-assets/images/*
+assets/images/brit/*
+assets/images/fr/*
+assets/images/ger/*
+assets/images/Not used/*
+assets/images/pt/*
+assets/images/ru/*
+assets/images/Walkthrough/*
